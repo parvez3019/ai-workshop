@@ -40,6 +40,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 /**
  * Runs every CSV in src/test/resources/scenarios/ (not sub-folders) as black-box tests through the API.
  * One row = one test, named "file: case". Filter with -Dscenario.tier=core (default: all tiers).
+ * Read another folder with -Dscenario.dir=/abs/path (used by scripts/grade.sh).
  *
  * Ad scenarios:     tier,case,category,seller,from,action,day,setup,expected
  * Search scenarios: tier,case,query,expected   (ads seeded from scenarios/seed/search-ads.csv)
@@ -63,7 +64,7 @@ class ScenarioRunner {
     Stream<DynamicTest> scenarios() throws Exception {
         String tier = System.getProperty("scenario.tier", "").trim();
         List<DynamicTest> tests = new ArrayList<>();
-        for (Path file : csvFiles("scenarios")) {
+        for (Path file : csvFiles(scenarioDir())) {
             List<String> lines = dataLines(file);
             if (lines.isEmpty()) continue;
             List<String> header = Arrays.asList(lines.get(0).split(",", -1));
@@ -93,7 +94,8 @@ class ScenarioRunner {
             default -> throw new IllegalArgumentException("seller must be normal or trusted: " + row.get("seller"));
         };
 
-        long id = seed(category, seller, AdStatus.valueOf(row.get("from")), action, setup);
+        AdStatus from = AdStatus.valueOf(row.get("from"));
+        long id = seed(category, seller, from, action, setup);
         // "price=+15% +10%" on an edit: earlier values are applied as separate edits on day 0.
         if (action.equals("edit") && setup.containsKey("price")) {
             String[] steps = setup.get("price").split("\\s+");
@@ -104,9 +106,22 @@ class ScenarioRunner {
             setup.put("price", steps[steps.length - 1]);
         }
         clock.set(T0.plus(Duration.ofDays(Long.parseLong(row.get("day")))));
+        long started = System.nanoTime();
         MvcResult result = mvc.perform(request(action, id, setup)).andReturn();
+        long tookMs = (System.nanoTime() - started) / 1_000_000;
+        if (setup.containsKey("maxMs")) {
+            long limit = Long.parseLong(setup.get("maxMs"));
+            if (tookMs > limit) fail("took " + tookMs + " ms, limit " + limit);
+        }
         String expected = row.get("expected");
 
+        if (expected.equals("error")) {
+            assertError(result);
+            String status = json.readTree(mvc.perform(get("/ads/" + id)).andReturn().getResponse().getContentAsString())
+                    .path("status").asText();
+            assertThat(status).as("status after a failed call").isEqualTo(from.name());
+            return;
+        }
         if (expected.startsWith("rejected:")) {
             assertRejected(result, expected.substring("rejected:".length()).trim());
             return;
@@ -205,7 +220,7 @@ class ScenarioRunner {
 
     private RequestBuilder request(String action, long id, Map<String, String> setup) throws Exception {
         return switch (action) {
-            case "submit", "approve", "renew", "pause", "resume", "sell" -> post("/ads/" + id + "/" + action);
+            case "submit", "approve", "renew", "pause", "resume", "sell", "moderate" -> post("/ads/" + id + "/" + action);
             case "reject" -> post("/ads/" + id + "/reject").contentType(MediaType.APPLICATION_JSON)
                     .content(json.writeValueAsString(Map.of("reason", setup.getOrDefault("reason", "photos are blurry"))));
             case "edit" -> patch("/ads/" + id).contentType(MediaType.APPLICATION_JSON)
@@ -232,7 +247,9 @@ class ScenarioRunner {
     // ---------- search scenarios ----------
 
     private void runSearch(Map<String, String> row) throws Exception {
-        List<String> lines = dataLines(resourcePath("scenarios/seed/search-ads.csv"));
+        Path seed = scenarioDir().resolve("seed/search-ads.csv");
+        if (!Files.exists(seed)) seed = resourcePath("scenarios/seed/search-ads.csv");
+        List<String> lines = Files.exists(seed) ? dataLines(seed) : List.of("title,category,price,status,createdDay,seller");
         List<String> header = Arrays.asList(lines.get(0).split(",", -1));
         for (String line : lines.subList(1, lines.size())) {
             Map<String, String> s = toRow(header, line, Path.of("search-ads.csv"));
@@ -249,6 +266,10 @@ class ScenarioRunner {
         }
         MvcResult result = mvc.perform(get("/ads/search?" + row.get("query"))).andReturn();
         String expected = row.get("expected");
+        if (expected.equals("error")) {
+            assertError(result);
+            return;
+        }
         if (expected.startsWith("rejected:")) {
             assertRejected(result, expected.substring("rejected:".length()).trim());
             return;
@@ -263,6 +284,12 @@ class ScenarioRunner {
     }
 
     // ---------- helpers ----------
+
+    /** Any failure status; the message isn't checked. */
+    private static void assertError(MvcResult result) throws Exception {
+        int code = result.getResponse().getStatus();
+        if (code < 400) fail("expected an error, got HTTP " + code + " " + result.getResponse().getContentAsString());
+    }
 
     private void assertRejected(MvcResult result, String reason) throws Exception {
         int code = result.getResponse().getStatus();
@@ -300,7 +327,7 @@ class ScenarioRunner {
             String[] kv = pair.split("=", 2);
             String key = kv[0].trim();
             if (!List.of("price", "title", "category", "missing", "resubmits", "renewals", "pausedDays",
-                    "reason", "activeAds", "stubDelayMs", "stubFail").contains(key) || kv.length < 2) {
+                    "reason", "activeAds", "stubDelayMs", "stubFail", "maxMs").contains(key) || kv.length < 2) {
                 throw new IllegalArgumentException("bad setup entry: " + pair);
             }
             map.put(key, kv[1].trim());
@@ -323,8 +350,12 @@ class ScenarioRunner {
         return Files.readAllLines(file).stream().filter(l -> !l.isBlank() && !l.startsWith("#")).toList();
     }
 
-    private static List<Path> csvFiles(String dir) throws Exception {
-        Path path = resourcePath(dir);
+    private static Path scenarioDir() {
+        String dir = System.getProperty("scenario.dir", "").trim();
+        return dir.isEmpty() ? resourcePath("scenarios") : Path.of(dir);
+    }
+
+    private static List<Path> csvFiles(Path path) throws Exception {
         if (!Files.isDirectory(path)) return List.of();
         try (Stream<Path> files = Files.list(path)) {
             return files.filter(f -> f.toString().endsWith(".csv")).sorted().toList();

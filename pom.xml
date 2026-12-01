@@ -19,6 +19,8 @@
         <java.version>21</java.version>
         <!-- core | stretch | price | ... ; empty runs every scenario. Override with -Dscenario.tier=core -->
         <scenario.tier></scenario.tier>
+        <!-- Folder of scenario CSVs to run instead of src/test/resources/scenarios (graders). -->
+        <scenario.dir></scenario.dir>
     </properties>
 
     <dependencies>
@@ -76,6 +78,7 @@
                     </includes>
                     <systemPropertyVariables>
                         <scenario.tier>${scenario.tier}</scenario.tier>
+                        <scenario.dir>${scenario.dir}</scenario.dir>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
