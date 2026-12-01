@@ -1,0 +1,10 @@
+# Allowed price range per category, in rupees (inclusive).
+cars:
+  min: 50000
+  max: 50000000
+mobiles:
+  min: 1000
+  max: 500000
+property:
+  min: 500000
+  max: 1000000000

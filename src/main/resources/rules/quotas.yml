@@ -1,0 +1,4 @@
+# Maximum ACTIVE ads per seller per category.
+cars: 2
+mobiles: 3
+property: 1

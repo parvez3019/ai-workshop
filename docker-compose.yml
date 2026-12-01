@@ -1,0 +1,32 @@
+# Run the service and tests without a local Java/Maven install.
+#   Tests:  docker compose run --rm test
+#   Core lifecycle scenarios only:
+#           docker compose run --rm test mvn -B test -Dscenario.tier=core
+#   App:    docker compose up app            (PORT=8081 docker compose up app to change port)
+#
+# Note: run scripts/check-locked.sh on the host, not in the container
+# (it needs git, and worktree .git paths only resolve on the host).
+
+x-maven: &maven
+  image: maven:3.9.9-eclipse-temurin-21
+  working_dir: /workspace
+  environment:
+    MAVEN_OPTS: -Dmaven.repo.local=/m2/repository
+  volumes:
+    - ./:/workspace
+    - m2:/m2
+
+services:
+  test:
+    <<: *maven
+    command: mvn -B verify
+
+  app:
+    <<: *maven
+    ports:
+      - "${PORT:-8080}:8080"
+    command: mvn -B spring-boot:run
+
+volumes:
+  m2:
+    name: ad-workshop-m2   # fixed name: shared by every worktree, so dependencies download once
