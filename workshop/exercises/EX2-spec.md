@@ -80,7 +80,35 @@ make grade EX=ex2               # about 2 minutes
 ```
 
 ## Expected output
-- `AGENTS.md` (+ `CLAUDE.md` for Claude Code), `lifecycle.csv`, on branch `spec`, no changes under `src/main`.
+- Branch `spec` with one commit: `AGENTS.md` (+ `CLAUDE.md` containing `@AGENTS.md` for Claude Code) and
+  `src/test/resources/scenarios/lifecycle.csv`. No changes under `src/main`.
+- `make test TIER=core` on this branch: your lifecycle rows are **red** (endpoints return 501 on `main`). That's correct.
+- `make grade EX=ex2` prints four sections. Illustrative:
+  ```
+  Grading 1a2b3c4 for ex2 (context + spec)...
+  AGENTS.md
+    PASS  has the build/test command
+    PASS  mentions the Clock rule
+    PASS  mentions ActivationCheck
+    PASS  mentions .locked-paths
+  lifecycle.csv
+    PASS  every row has the header's columns
+    PASS  core rows cover submit, approve, reject, edit, renew
+    PASS  expiry boundary: a category has rows on its expiry day and the day after
+    FAIL  no renewal window edge (e.g. cars renew on day 22/23 or 44/45)
+  Spec PR
+    PASS  no production code changed (spec only)
+  Spec strength (mutation testing against the reference implementation)
+          killed <mutant> by: <your row>
+          survived <mutant>: no row noticed
+          ...
+    PASS  killed 4/5 mutants
+          Rows that disagree with the reference (usually a different answer to a gap; discuss, don't fix):
+            <your row>
+
+  RESULT ex2: FAIL (9/10 checks)
+  ```
+  Passing needs at least 4 of 5 mutants killed. Rows listed as disagreeing don't fail the grade.
 
 ## How it's tested
 `make grade EX=ex2` checks, black box:

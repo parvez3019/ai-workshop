@@ -55,13 +55,31 @@ A seller can have at most N active ads per category (`rules/quotas.yml`). Approv
 ---
 
 ## Expected output
-- Branch `ex4-merge` with all three tasks merged cleanly, full suite green, locks OK.
+- Branches `task-price`, `task-search`, `task-quota`, each in its own worktree (`../ads-<task>`) with its commits.
+- Branch `ex4-merge` (from `ex3-done`) with all three merged. `make verify` green, `make check-locked` OK.
+- `make grade EX=ex4` (on `ex4-merge`). Illustrative:
+  ```
+  Grading 1a2b3c4 for ex4 (price, search, quota)...
+  Task scenarios
+    PASS  <price/search/quota row>
+    ...
+  What the review should have caught
+    PASS  <case name>
+    FAIL  <case name>: <what went wrong>
+    ...
+    FAIL  quota: two approvals at once both took the last slot (race)
+  Locked files
+    PASS  check-locked.sh OK
+
+  RESULT ex4: FAIL (30/33 checks)
+  ```
 
 ## How it's tested
 `make grade EX=ex4`, black box:
 - All task scenarios pass.
-- Hidden cases a good review catches, each printed as `review miss: …`: API limits on search, validation on every
-  path that changes a price, and two simultaneous approvals racing for the last quota slot (a real HTTP race test).
+- Hidden cases a good review catches, listed under `What the review should have caught`: API limits on search,
+  validation on every path that changes a price, and two simultaneous approvals racing for the last quota slot
+  (a real HTTP race test).
 - `make check-locked` is OK.
 
 ## Done when

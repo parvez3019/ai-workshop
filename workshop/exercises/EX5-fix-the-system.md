@@ -21,7 +21,20 @@ make grade EX=ex5 BEFORE=$before
 ```
 
 ## Expected output
-- One commit containing at least one new AGENTS.md line, `.locked-paths` entry, or scenario row.
+- One commit on top of `$before` containing at least one new AGENTS.md line, `.locked-paths` entry, or scenario row
+  (plus the code fix, if you added a row).
+- `make grade EX=ex5 BEFORE=$before`. Each kind of change you made gets its own lines. Illustrative:
+  ```
+  Grading 1a2b3c4 against 9f8e7d6 for ex5 (fix the system)...
+    PASS  AGENTS.md: 1 new line(s)
+    PASS  .locked-paths: 1 new lock(s)
+  New scenario rows must be red before the fix and green after it
+    PASS  red before: <your row>
+    PASS  <your row>
+
+  RESULT ex5: PASS (4/4 checks)
+  ```
+  A row that already passes at `$before` prints `FAIL  already green before the fix (doesn't prove it): <row>`.
 
 ## How it's tested
 `make grade EX=ex5 BEFORE=<commit>` lists what changed in AGENTS.md, `.locked-paths` and the scenario CSVs. Each new

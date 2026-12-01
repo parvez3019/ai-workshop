@@ -43,8 +43,20 @@ Restart your agent. Check: ask it "which skills do you have?" and find brainstor
 
 ## Expected output
 - Plugins installed and visible to the agent.
-- Branch `after` (from `main`) with one or more commits.
-- `.workshop/scorecard-ex1.txt` and the `compare` table.
+- Branch `after` (from `main`, not from `before`) with one or more commits, including tests.
+- `make grade EX=ex1`: same output shape as Ex 0, ending in `RESULT ex1: PASS (4/4 checks)` if every hidden case passes.
+- `.workshop/scorecard-ex1.txt`: local only, same `field|value` format as Ex 0's scorecard.
+- `make compare` prints both scorecards side by side (it needs both files; otherwise it says
+  `Run grade.sh ex0 (on before) and ex1 (on after) first.`). Numbers are illustrative:
+  ```
+                             BEFORE (ex0)                       AFTER (ex1)
+  grader rows passed         1/4                                4/4
+  lines changed vs main      3 files changed, 85 insertions(+)  5 files changed, 140 insertions(+)
+  test files changed         0                                  2
+  questions before code      0                                  5
+  minutes                    12                                 22
+  note                       added a bean nobody asked for      asked about timeouts first
+  ```
 
 ## How it's tested
 Same hidden cases as Ex 0 (`make grade EX=ex1`), same scorecard. `compare` puts both side by side:

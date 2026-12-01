@@ -29,7 +29,25 @@ make grade EX=ex3
 ```
 
 ## Expected output
-- Branch `lifecycle` in `../ads-lifecycle`, rules 1–5 implemented, `lifecycle.csv` unchanged and locked.
+- Branch `lifecycle` in `../ads-lifecycle`: the "Lock lifecycle spec" commit, then your implementation commit(s).
+  Rules 1–5 implemented; `lifecycle.csv` unchanged and listed in `.locked-paths`.
+- `make test TIER=core` is green.
+- `make grade EX=ex3` (run inside `../ads-lifecycle`). Illustrative:
+  ```
+  Grading 1a2b3c4 for ex3 (lifecycle, test-first)...
+  Your core rows
+    PASS  missing km
+    PASS  renew too early
+    ...
+  Hidden rows (rules the brief states plainly)
+    PASS  <case name>
+    FAIL  <case name>: <what went wrong>
+    ...
+  Locked files
+    PASS  check-locked.sh OK
+
+  RESULT ex3: FAIL (23/24 checks)
+  ```
 
 ## How it's tested
 `make grade EX=ex3`, black box through the HTTP API:

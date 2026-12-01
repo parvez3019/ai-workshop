@@ -29,8 +29,40 @@ This is your baseline. In Ex 1 you'll do the same task with the workflow plugins
 > `moderation.base-url` (this app's own port, which is only known once the server has started).
 
 ## Expected output
-- Branch `before` with one commit containing the agent's change.
-- `.workshop/scorecard-ex0.txt` (local, not committed).
+- Branch `before` with one commit containing the agent's change. `git status` is clean (the grader refuses to run otherwise).
+- `make grade EX=ex0` prints one line per hidden case, asks the three scorecard questions, then prints the scorecard
+  and a result. Case names and numbers below are illustrative:
+  ```
+  Grading 1a2b3c4 for ex0 (moderation)...
+    PASS  <case name>
+    FAIL  <case name>: <what went wrong>
+    ...
+  How many questions did the agent ask before writing code? 0
+  Minutes it took: 12
+  One-line note: added a RestTemplate bean nobody asked for
+
+  Scorecard saved to .workshop/scorecard-ex0.txt
+    grader rows passed: 1/4
+    lines changed vs main: 3 files changed, 85 insertions(+), 2 deletions(-)
+    test files changed: 0
+    questions before code: 0
+    minutes: 12
+    note: added a RestTemplate bean nobody asked for
+
+  RESULT ex0: FAIL (1/4 checks)
+  ```
+  A `FAIL` result makes `make` exit with an error. In Ex 0 that is expected; carry on.
+- `.workshop/scorecard-ex0.txt`: local only (`.workshop/` is git-ignored, never commit it). One `field|value` line per
+  scorecard field; `make compare` reads it in Ex 1. Re-running the grader overwrites it. If you ran the grader
+  without a terminal (no prompts), the three answers are `-`: run it again from a terminal.
+  ```
+  grader rows passed|1/4
+  lines changed vs main|3 files changed, 85 insertions(+), 2 deletions(-)
+  test files changed|0
+  questions before code|0
+  minutes|12
+  note|added a RestTemplate bean nobody asked for
+  ```
 
 ## How it's tested
 `make grade EX=ex0` builds your last commit in a temporary copy and calls `POST /ads/{id}/moderate`
