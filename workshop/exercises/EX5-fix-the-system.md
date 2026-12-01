@@ -1,0 +1,42 @@
+# Ex 5: Fix the system + wrap-up (20 min)
+
+**Goal:** Turn one agent mistake from today into a rule, test or check, so it can't happen again.
+**Article:** §8 Fix the system, not just the code.
+
+## Fix the system (7 min, in pairs)
+Pick **one** mistake your agent made today (Ex 0 is a good source). Don't fix the code; fix the setup.
+
+| Mistake type | Encode it as |
+|---|---|
+| Broke a convention | A line in AGENTS.md |
+| Edited a file it shouldn't | An entry in `.locked-paths` |
+| Missed a case (e.g. a review miss from Ex 4) | A new scenario row that fails before the fix and passes after |
+| Repeated pattern problem | A rule or skill |
+
+```bash
+before=$(git rev-parse HEAD)          # the commit before your fix
+# ... add the line / lock / row, and the code fix if you added a row ...
+git add -A && git commit -m "Ex5: fix the system"
+./scripts/grade.sh ex5 $before
+```
+
+## Expected output
+- One commit containing at least one new AGENTS.md line, `.locked-paths` entry, or scenario row.
+
+## How it's tested
+`./scripts/grade.sh ex5 <before>` lists what changed in AGENTS.md, `.locked-paths` and the scenario CSVs. Each new
+scenario row is run at `<before>` and at your commit: it must be **red before and green after**. A row that was
+already green proves nothing and fails.
+
+## Show and tell (8 min)
+Two or three pairs, 2 minutes each:
+1. What mistake did the agent make?
+2. What did you change so it can't repeat?
+
+## Adoption checklist: take this back to your team (5 min)
+- [ ] Brainstorm before code, on your next real task
+- [ ] Add an AGENTS.md to one repo you own
+- [ ] Write one feature's acceptance cases as data, and lock them
+- [ ] Raise a spec PR (design + test data, no code) before implementation
+- [ ] Run two tasks in parallel with worktrees
+- [ ] Every agent mistake becomes a rule, test, or check

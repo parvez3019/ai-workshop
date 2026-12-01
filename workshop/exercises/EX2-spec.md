@@ -1,30 +1,32 @@
-# Ex 1: Context + spec (45 min)
+# Ex 2: Context + spec + spec PR (35 min)
 
-**Goal:** Give the agent context, then turn a business brief into an agreed spec, before any code exists.
-**Output:** `AGENTS.md` + `src/test/resources/scenarios/lifecycle.csv`. No production code.
+**Goal:** Give the agent context, then turn a business brief into an agreed, reviewable spec, before any code exists.
+**Article:** §5 Give AI the right context · §2 Make tests the contract · §3 Shift review left.
+**Roles:** junior drives the agent; senior challenges the answers.
 
 | Step | Time | What |
 |---|---|---|
-| 1 | 10 min | Write AGENTS.md |
-| 2 | 15 min | Brainstorm the brief with the agent |
-| 3 | 20 min | Write lifecycle.csv |
+| 1 | 8 min | Write AGENTS.md |
+| 2 | 12 min | Brainstorm the brief with the agent |
+| 3 | 12 min | Write lifecycle.csv |
+| 4 | 3 min | Spec PR + grade |
 
-**Roles:** junior drives the agent; senior challenges the answers.
+Start: `git switch main && git switch -c spec`.
 
----
-
-## Step 1: AGENTS.md (10 min)
+## Step 1: AGENTS.md (8 min)
 Ask the agent to explore the repo and draft AGENTS.md. Then **edit it yourselves**.
-It must include: build and test commands (native or Docker, whichever you use), package layout, the `Clock` rule (never `LocalDate.now()`), the `ActivationCheck` extension point, and "never edit files in `.locked-paths`".
+It must include: build and test commands (native or Docker, whichever you use), package layout, the `Clock` rule
+(never `LocalDate.now()`), the `ActivationCheck` extension point, "never edit files in `.locked-paths`", and
+"never read `graders/`". Claude Code: also create `CLAUDE.md` containing `@AGENTS.md`.
 
 Fallback prompt:
-> Explore this repo. Draft an AGENTS.md with: purpose, build/test commands, package layout, conventions you can see, and a Don'ts section. Under 40 lines. Don't change any other file.
+> Explore this repo. Draft an AGENTS.md with: purpose, build/test commands, package layout, conventions you can see, and a Don'ts section. Under 40 lines. Don't read graders/. Don't change any other file.
 
-## Step 2: Brainstorm (15 min)
+## Step 2: Brainstorm (12 min)
 Give the agent the brief below. **Its job is to ask questions, not write code.**
 Write down every question and the answer you agree on. They become CSV rows.
 
-Superpowers: start with the brainstorming skill. Fallback prompt:
+Superpowers: the brainstorming skill. Fallback prompt:
 > Here is a business brief. Don't write code. Ask me questions one at a time until every rule is unambiguous: edge cases, boundaries, conflicts between rules. Then summarise the agreed rules.
 
 ## The business brief
@@ -39,10 +41,9 @@ Superpowers: start with the brainstorming skill. Fallback prompt:
 > 7. **Sold** *(stretch)*. Sellers can mark an ad sold from ACTIVE or PAUSED. Sold ads can't change.
 > 8. **Trusted sellers** *(stretch)*. Trusted sellers skip review, except in property.
 
-## Step 3: lifecycle.csv (20 min)
-One row per behaviour. Cover every rule in 1–5, every question from Step 2, and the boundaries (the day before, the day of, the day after).
-
-**Columns** (read by `ScenarioRunner`):
+## Step 3: lifecycle.csv (12 min)
+File: `src/test/resources/scenarios/lifecycle.csv`. One row per behaviour. Cover rules 1–5, every answer from Step 2,
+and the boundaries (the day before, the day of, the day after).
 
 | Column | Meaning |
 |---|---|
@@ -54,13 +55,13 @@ One row per behaviour. Cover every rule in 1–5, every question from Step 2, an
 | `action` | `submit`, `approve`, `reject`, `edit`, `renew`, `pause`, `resume`, `sell` |
 | `day` | Days since approval (or since creation, if never approved) |
 | `setup` | Overrides, `key=value;key=value`: `price=+25%`, `title=new`, `category=mobiles`, `missing=km`, `reason=blurry photos`, `resubmits=2`, `renewals=1`, `pausedDays=10` |
-| `expected` | New state, optionally `expiresDay=N` and/or `reason=<text>` (last); or `rejected: <reason>` |
+| `expected` | New state, optionally `expiresDay=N` and/or `reason=<text>` (last); `rejected: <reason>`; or `error` (any failure, ad unchanged) |
 
 How the runner reads a row:
 - `from`: DRAFT, PENDING_REVIEW and REJECTED are written straight to the database. ACTIVE, PAUSED, EXPIRED and SOLD go through the real `approve` endpoint on day 0 (then `pause` / `sell`). So `expiresDay` counts from day 0.
 - `edit` sends `PATCH /ads/{id}` with the `title`, `category` and `price` from `setup`; with none of them it changes the description. `price=+15% +10%` makes two edits: the first on day 0, the second on `day`. On other actions, `title` and `price` (absolute) set the seeded ad.
 - `rejected: <reason>` means the call fails (HTTP 4xx/5xx) with body `{"error": "<reason>"}`.
-- Endpoints: `POST /ads/{id}/submit|approve|reject|renew|pause|resume|sell`, `PATCH /ads/{id}`, `GET /ads/{id}`. On `main` they return 501.
+- Endpoints: `POST /ads/{id}/submit|approve|reject|renew|pause|resume|sell`, `PATCH /ads/{id}`, `GET /ads/{id}`. On `main` they return 501, so your rows run **red**. That's correct: no logic exists yet.
 
 Examples:
 ```
@@ -70,10 +71,30 @@ core,renew too early,cars,normal,ACTIVE,renew,20,,rejected: renewal window not o
 core,big price edit,mobiles,normal,ACTIVE,edit,3,price=+25%,PENDING_REVIEW
 ```
 
-## Done when
-- [ ] AGENTS.md exists, and you'd be happy for a new teammate to read it
-- [ ] lifecycle.csv covers rules 1–5, every agreed answer from Step 2, and the boundaries
-- [ ] Running the scenarios gives **red** tests (no logic exists yet), not a crash
-- [ ] Commit: `git commit -m "Ex1: context + lifecycle spec"`
+## Step 4: Spec PR + grade (3 min)
+Commit AGENTS.md and the CSV, **no production code**. This is your spec PR: if your repo allows it, push `spec` and
+open a PR; otherwise swap laptops with the next pair and review `git diff main...spec` for 2 minutes.
+```bash
+git add -A && git commit -m "Ex2: context + lifecycle spec"
+./scripts/grade.sh ex2          # about 2 minutes
+```
 
-**Behind at 0:55?** Commit what you have. In Ex 2, use `git checkout ex1-done -- src/test/resources/scenarios/lifecycle.csv` and compare it with yours.
+## Expected output
+- `AGENTS.md` (+ `CLAUDE.md` for Claude Code), `lifecycle.csv`, on branch `spec`, no changes under `src/main`.
+
+## How it's tested
+`./scripts/grade.sh ex2` checks, black box:
+- AGENTS.md has the build/test command, the Clock rule, ActivationCheck and the `.locked-paths` rule.
+- Every CSV row has the header's columns.
+- Core rows cover submit, approve, reject, edit and renew; the expiry boundary (expiry day and the day after); a renewal-window edge.
+- The spec PR touches no production code.
+- **Spec strength (mutation testing, article §2):** your CSV runs against a reference implementation, then against
+  5 deliberately broken copies of it. Each broken copy must turn at least one of your rows red. It prints which
+  breakages survived, and which of your rows disagree with the reference: usually a different answer to an
+  ambiguous rule. Bring those to the debrief; don't "fix" them.
+
+## Done when
+- [ ] `grade.sh ex2` passes, or you know which checks fail and why
+- [ ] Your spec was reviewed by your partner or another pair
+
+**Behind at 1:30?** Commit what you have. In Ex 3, start from `ex2-done` instead of `spec`.

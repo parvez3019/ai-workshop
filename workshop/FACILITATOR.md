@@ -7,23 +7,40 @@
 ## Before the day
 | When | Action |
 |---|---|
-| 1 week before | Send SETUP.md + PREWORK-CHECKLIST.md |
-| 2 days before | Ask for a screenshot of a green build; chase anyone missing |
-| Day before | Push all checkpoint branches; verify each one builds natively **and** in Docker. Expected red: `ex1-done` (all lifecycle rows), `ex2-done` (the unimplemented Ex 3 rows). Everything else green. |
+| 1 week before | Send SETUP.md + PREWORK-CHECKLIST.md. Stress: **don't install the plugins yet** |
+| 2 days before | Ask for a screenshot of `grade.sh ex0` ending in `RESULT ex0: FAIL (0/4 checks)`; chase anyone missing |
+| Day before | Push `main` and all checkpoint branches. Check each one with its grader (below), natively **and** with `--docker` |
 | On the day | Spare: one fully set-up laptop, and the Docker image + Maven cache on a USB drive |
+
+Checkpoint self-check (each must print `RESULT … PASS`):
+```bash
+git switch ex1-done && ./scripts/grade.sh ex1
+git switch ex2-done && ./scripts/grade.sh ex2
+git switch ex3-done && ./scripts/grade.sh ex3
+git switch ex4-done && ./scripts/grade.sh ex4
+```
+Expected red in `./mvnw verify`: `ex2-done` (lifecycle rows, no logic yet) and `ex3-done` (Ex 4 task rows). Everything else green.
+
+## Graders
+- Live in `graders/` on `main`. Claude Code is blocked by `.claude/settings.json`, Cursor by `.cursorignore`; other tools rely on the AGENTS.md line. `graders/` is in `.locked-paths`.
+- Blocking is best effort: a determined agent can still read them with an unusual shell command. If a pair's agent reads them, that's a great Ex 5 example.
+- `grade.sh` grades the last **commit**, in a temporary worktree, on the host. "commit first" means uncommitted changes.
 
 ## Timing cues
 | Clock | Expect | If not, do this |
 |---|---|---|
-| 0:15 | Ex 1 started | Cut the talk short |
-| 0:25 | AGENTS.md drafted | "Commit it as-is, move to brainstorm" |
-| 0:40 | Brainstorm done, CSV started | Announce: "Start the CSV now, add questions as rows" |
-| 0:55 | CSV committed | "Commit what you have; ex1-done has a reference" |
-| 1:05 | Agents implementing | Pairs still setting up worktrees → help them, or hand them ex1-done |
-| 1:25 | Core scenarios mostly green | Announce: "Ex 3 starts from ex2-done, wrap up" |
-| 1:40 | Four agents dispatched | Pairs with weak tools: run 2 tasks, review a neighbour's other 2 |
-| 2:00 | First merges | Announce: "Merge what's done; unfinished tasks are fine" |
-| 2:10 | Wrap-up starts | Hard stop on Ex 3 |
+| 0:10 | Ex 0 started | Cut the talk short |
+| 0:27 | Ex 0 graded | "Commit what you have and grade it now" |
+| 0:40 | Plugins installed | Pair with a working neighbour; one laptop runs Ex 1 |
+| 0:57 | `compare` printed | Hand them `ex1-done`, run the debrief |
+| 1:10 | AGENTS.md committed, brainstorm running | "Commit AGENTS.md as-is, move to brainstorm" |
+| 1:25 | CSV started | "Start the CSV now, add questions as rows" |
+| 1:33 | `grade.sh ex2` running | "ex2-done has a reference" |
+| 1:50 | Agents implementing | Pairs still setting up worktrees → help them, or hand them `ex2-done` |
+| 2:05 | Core rows mostly green | Announce: "Ex 4 starts from ex3-done, grade and wrap up" |
+| 2:15 | Three agents dispatched | Weak tools: run 2 tasks, review a neighbour's third |
+| 2:32 | First merges | "Merge what's done and grade" |
+| 2:40 | Ex 5 starts | Hard stop on Ex 4 |
 
 ## Checkpoint triggers
 Move a pair to the next checkpoint when:
@@ -33,7 +50,18 @@ Move a pair to the next checkpoint when:
 
 Tell them: "jump ahead and compare". Never frame it as failing.
 
-## Ex 1: deliberate gaps in the brief
+## Ex 0 / Ex 1: what the scorecards usually show
+| | Before (Ex 0) | After (Ex 1) |
+|---|---|---|
+| Hidden cases | 2–3 of 4: the slow-moderation case fails (no timeout) | 4 of 4 |
+| Questions before code | 0 | Several: timeouts, what the caller sees, what "unchanged" means |
+| Test files | 0–1 | Failure cases tested |
+| Diff size | Varies | Often smaller (Ponytail) |
+
+Hidden cases: clean ad unchanged · banned ad REJECTED with reason · slow moderation (3 s) must fail within 2 s, ad unchanged · moderation down must fail, ad unchanged.
+**Debrief:** ask which question in Ex 1 led to the timeout. Use it to introduce "domain skills catch works-but-not-production-ready".
+
+## Ex 2: deliberate gaps in the brief
 The brief is intentionally ambiguous. Pairs who skip brainstorming will miss these. Use them as prompts if a pair's agent isn't asking questions.
 
 | Gap | Rule |
@@ -46,36 +74,39 @@ The brief is intentionally ambiguous. Pairs who skip brainstorming will miss the
 | Does renewal reset the pause allowance? | 5, 6 |
 | Does a trusted seller's big price edit still skip review? | 4, 8 |
 
-Reference answers: the comments in `ex1-done`'s `lifecycle.csv`. Don't share them before the debrief.
+Reference answers: the comments in `ex2-done`'s `lifecycle.csv`. Don't share them before the debrief.
+`grade.sh ex2` prints "rows that disagree with the reference": these are usually different gap answers. Great debrief material.
+Mutants it uses: expiry boundary, 20% threshold, resubmit limit, renewal window start, `km` required.
 
-**Debrief (2 min at 1:00):** "Which of these did your agent ask about? Which did you only discover writing the CSV?"
+**Debrief (2 min at 1:35):** "Which gaps did your agent ask about? Which did you only discover writing the CSV? Which mutant survived?"
 Use rule 8 as the example of the agent deciding silently versus asking.
+
+## Ex 4: what the agents usually miss (graded as `review miss: …`)
+Don't hint before the review.
+
+| Task | Typical miss | Shows |
+|---|---|---|
+| A. Price | An edit that changes only the category skips the price check | Specs need every path |
+| B. Search | No max page size; `minPrice > maxPrice` accepted | API contract checks |
+| C. Quota | Race: two simultaneous approvals both pass the check | Agent should ask, not decide silently |
 
 ## Common failure points
 | Exercise | What goes wrong | Fix |
 |---|---|---|
-| Setup | Agent runs `./mvnw` in a Docker-only setup | Put the Docker commands in AGENTS.md (this is a good teaching moment) |
-| Setup | `check-locked.sh` run inside the container fails | It runs on the host only |
-| Ex 1 | Agent starts writing code during brainstorm | Stop it: "No code. Questions only." |
-| Ex 1 | CSV rows have commas in `expected` | Use `;` inside cells |
-| Ex 2 | Agent edits lifecycle.csv to make a test pass | `check-locked.sh` catches it; this is the best wrap-up example |
-| Ex 2 | `LocalDate.now()` used, so time rows are flaky | Point to the Clock rule in AGENTS.md (add it if missing) |
-| Ex 3 | Two agents started in the same folder | Each agent must be in its own `../ads-<task>` |
-| Ex 3 | Port clash running apps in several worktrees | Tests don't need the app; use `PORT=8081` only if needed |
-| Ex 3 | Rate limits with four agents | Drop to two parallel tasks |
+| Setup | Agent runs `./mvnw` in a Docker-only setup | Put the Docker commands in AGENTS.md (a good teaching moment) |
+| Setup | `check-locked.sh` or `grade.sh` run inside the container fails | Both run on the host only |
+| Any | `grade.sh` says "commit first" | It grades the last commit; commit, then grade |
+| Ex 0 | Plugins still active | Disable them; if it's too late, note it and compare with a neighbour |
+| Ex 2 | Agent starts writing code during brainstorm | Stop it: "No code. Questions only." |
+| Ex 2 | CSV rows have commas in a cell | Use `;` inside cells |
+| Ex 3 | Agent edits lifecycle.csv to make a test pass | `check-locked.sh` and `grade.sh ex3` catch it; the best Ex 5 example |
+| Ex 3 | `LocalDate.now()` used, so time rows are flaky | Point to the Clock rule in AGENTS.md (add it if missing) |
+| Ex 4 | Two agents started in the same folder | Each agent must be in its own `../ads-<task>` |
+| Ex 4 | Rate limits with three agents | Drop to two parallel tasks |
 
-## Ex 3: what the agents usually miss
-These are the review findings to fish for. Don't hint before the review.
-
-| Task | Typical miss | Shows |
-|---|---|---|
-| A. Price | Validates on submit but not on edit | Specs need both paths |
-| B. Moderation | No timeout, no retry, no fallback when the stub is slow (`moderation.stub.delay-ms=5000`) | Domain skills catch "works but not production-ready" |
-| C. Search | No max page size; `minPrice > maxPrice` accepted | API contract checks |
-| D. Quota | Race: two simultaneous approvals both pass the check | Agent should ask, not decide silently |
-
-## Wrap-up: good fix-the-system examples
+## Ex 5: good fix-the-system examples
 Steer pairs toward one of these if they're stuck:
 - Agent edited a locked CSV → `.locked-paths` (already caught) + an AGENTS.md line explaining why
-- Moderation timeout missed → new row in moderation.csv with a slow stub
+- Ex 0 missed the timeout → an AGENTS.md line: "every outbound call has a timeout"
+- Ex 4 review miss → a new scenario row, red before the fix, green after (`grade.sh ex5` proves it)
 - Agent used `LocalDate.now()` → AGENTS.md rule, or an ArchUnit test

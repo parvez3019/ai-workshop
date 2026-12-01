@@ -1,12 +1,14 @@
 # Setup guide
 
 Pick **one** way to run the code: native Java or Docker. Everything else is the same.
+**Don't install the workflow plugins yet.** You install them during Ex 1, after a "before" run without them.
 
 ## 1. Get the repo
 ```bash
 git clone <repo-url> ad-management-service
 cd ad-management-service
 git --version        # needs 2.20+ for worktrees
+git branch -a        # you should see main and ex1-done … ex4-done
 ```
 
 ## 2a. Native (Java)
@@ -27,35 +29,22 @@ docker compose up app                                          # app on :8080
 - First run downloads Maven dependencies into a shared volume. Do this **before** the workshop.
 - Each worktree runs `docker compose` from its own folder; the dependency cache is shared.
 - Linux: files in `target/` may end up root-owned. Fix with `sudo chown -R "$USER" target`.
-- **Tell your agent** to use the Docker commands. Put them in AGENTS.md during Ex 1.
+- **Tell your agent** to use the Docker commands (you'll write them into AGENTS.md in Ex 2).
 
-## 3. Locked-file check (both setups)
-Runs on the host. Needs bash and git (Windows: Git Bash or WSL).
+## 3. Scripts (both setups, on the host)
+Need bash and git (Windows: Git Bash or WSL). Never run them inside the container.
 ```bash
-./scripts/check-locked.sh
+./scripts/check-locked.sh        # OK unless a file in .locked-paths changed
+./scripts/grade.sh ex0           # fails on main (nothing built yet); proves the grader runs
+./scripts/grade.sh ex0 --docker  # same, building in Docker
 ```
-It fails if any path listed in `.locked-paths` changed versus the branch you started from.
 
 ## 4. AI coding tool
 Use whatever you already have: Claude Code, Cursor, Codex, Copilot, or another agent.
-It must be able to: read and edit files in the repo, run shell commands, and run in more than one folder at once (needed for Ex 3).
+It must be able to read and edit files in the repo, run shell commands, and run in more than one folder at once (Ex 4).
 
-**AGENTS.md:** Cursor and Codex read it automatically. Claude Code reads `CLAUDE.md`, so create a `CLAUDE.md` containing the single line `@AGENTS.md`. For other tools, check their docs, or paste "Read AGENTS.md first" at the start of each session.
+**Already have Superpowers, Caveman, Ponytail or the microservices skills installed?** Disable them before Ex 0
+(Claude Code: `/plugin` → disable; other tools: see their docs). You'll turn them back on in Ex 1.
 
-## 5. Workflow and skills (recommended)
-Install steps change often, so follow each project's README for your tool.
-
-| What | Link | Needed for |
-|---|---|---|
-| Superpowers (workflow) | https://github.com/obra/superpowers | Ex 1–3 |
-| Microservices skills | https://github.com/parvez3019/ai-coding-microservices-skills | Ex 3 review |
-| Caveman (optional) | https://github.com/JuliusBrussee/caveman | Shorter output |
-| Ponytail (optional) | https://github.com/DietrichGebert/ponytail | Simpler solutions |
-
-Claude Code, microservices skills:
-```bash
-claude plugin marketplace add parvez3019/ai-coding-microservices-skills
-claude plugin install microservices-skills@ai-coding-microservices-skills --yes
-```
-
-**Tool doesn't support these?** You can still do every exercise. Each one includes plain prompts that reproduce the workflow step by hand.
+**Project instructions:** Cursor and Codex read `AGENTS.md`. Claude Code reads `CLAUDE.md`, so in Ex 2 you'll create
+a `CLAUDE.md` containing the single line `@AGENTS.md`. For other tools, check their docs.
