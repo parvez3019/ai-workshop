@@ -1,0 +1,80 @@
+tier,case,category,seller,from,action,day,setup,expected
+# Rule 1: submit
+core,submit valid car,cars,normal,DRAFT,submit,0,,PENDING_REVIEW
+core,submit valid mobile,mobiles,normal,DRAFT,submit,0,,PENDING_REVIEW
+core,submit valid property,property,normal,DRAFT,submit,0,,PENDING_REVIEW
+core,car missing km,cars,normal,DRAFT,submit,0,missing=km,rejected: km is required
+core,car missing year,cars,normal,DRAFT,submit,0,missing=year,rejected: year is required
+core,mobile missing brand,mobiles,normal,DRAFT,submit,0,missing=brand,rejected: brand is required
+core,property missing area,property,normal,DRAFT,submit,0,missing=area,rejected: area is required
+core,submit an active ad,cars,normal,ACTIVE,submit,1,,rejected: cannot submit: ad is ACTIVE
+# Rule 2: approve and expiry. Gap: still ACTIVE on the last day; EXPIRED from the day after.
+core,approve car 30 days,cars,normal,PENDING_REVIEW,approve,0,,ACTIVE expiresDay=30
+core,approve mobile 15 days,mobiles,normal,PENDING_REVIEW,approve,0,,ACTIVE expiresDay=15
+core,approve property 60 days,property,normal,PENDING_REVIEW,approve,0,,ACTIVE expiresDay=60
+core,approve on a later day,cars,normal,PENDING_REVIEW,approve,5,,ACTIVE expiresDay=35
+core,approve a draft,cars,normal,DRAFT,approve,0,,rejected: cannot approve: ad is DRAFT
+core,car live on day 29,cars,normal,ACTIVE,edit,29,,ACTIVE expiresDay=30
+core,car live on expiry day 30,cars,normal,ACTIVE,edit,30,,ACTIVE expiresDay=30
+core,car expired on day 31,cars,normal,ACTIVE,edit,31,,rejected: cannot edit: ad is EXPIRED
+core,mobile live on expiry day 15,mobiles,normal,ACTIVE,edit,15,,ACTIVE expiresDay=15
+core,mobile expired on day 16,mobiles,normal,ACTIVE,edit,16,,rejected: cannot edit: ad is EXPIRED
+# Rule 3: reject and resubmit. Gap: "locked" is a REJECTED ad that has used both resubmits (no new state).
+core,reject with reason,cars,normal,PENDING_REVIEW,reject,1,reason=photos are blurry,REJECTED reason=photos are blurry
+core,reject without reason,cars,normal,PENDING_REVIEW,reject,1,reason= ,rejected: reason is required
+core,reject an active ad,cars,normal,ACTIVE,reject,1,,rejected: cannot reject: ad is ACTIVE
+core,first resubmit,cars,normal,REJECTED,submit,1,resubmits=0,PENDING_REVIEW
+core,second resubmit,cars,normal,REJECTED,submit,1,resubmits=1,PENDING_REVIEW
+core,third resubmit is locked,cars,normal,REJECTED,submit,1,resubmits=2,rejected: ad is locked
+core,locked ad cannot be edited,cars,normal,REJECTED,edit,1,resubmits=2,rejected: ad is locked
+core,rejected ad can be fixed,cars,normal,REJECTED,edit,1,resubmits=1;title=Fixed title,REJECTED
+core,resubmit still checks fields,cars,normal,REJECTED,submit,1,missing=km,rejected: km is required
+# Rule 4: edit a live ad. Gap: 20% compares with the last approved price.
+core,description edit stays live,cars,normal,ACTIVE,edit,3,,ACTIVE expiresDay=30
+core,title edit needs review,cars,normal,ACTIVE,edit,3,title=New title,PENDING_REVIEW
+core,category edit needs review,cars,normal,ACTIVE,edit,3,category=mobiles,PENDING_REVIEW
+core,price up exactly 20%,mobiles,normal,ACTIVE,edit,3,price=+20%,ACTIVE expiresDay=15
+core,price up 21%,mobiles,normal,ACTIVE,edit,3,price=+21%,PENDING_REVIEW
+core,price down exactly 20%,mobiles,normal,ACTIVE,edit,3,price=-20%,ACTIVE expiresDay=15
+core,price down 21%,mobiles,normal,ACTIVE,edit,3,price=-21%,PENDING_REVIEW
+core,small edits add up vs approved price,mobiles,normal,ACTIVE,edit,3,price=+15% +10%,PENDING_REVIEW
+# Gap: editing while PENDING_REVIEW is allowed and stays pending.
+core,edit while pending,cars,normal,PENDING_REVIEW,edit,1,title=New title,PENDING_REVIEW
+core,edit expired ad,cars,normal,EXPIRED,edit,35,,rejected: cannot edit: ad is EXPIRED
+# Rule 5: renew. Window: 7 days before expiry to 14 days after, inclusive. Gap: extends from the current expiry.
+core,renew too early,cars,normal,ACTIVE,renew,22,,rejected: renewal window not open
+core,renew 7 days before expiry,cars,normal,ACTIVE,renew,23,,ACTIVE expiresDay=60
+core,renew on expiry day,cars,normal,ACTIVE,renew,30,,ACTIVE expiresDay=60
+core,renew after lapse,cars,normal,ACTIVE,renew,35,,ACTIVE expiresDay=60
+core,renew expired 14 days after,cars,normal,EXPIRED,renew,44,,ACTIVE expiresDay=60
+core,renew expired 15 days after,cars,normal,EXPIRED,renew,45,,rejected: renewal window closed
+core,car second renewal,cars,normal,ACTIVE,renew,25,renewals=1,ACTIVE expiresDay=60
+core,car third renewal,cars,normal,ACTIVE,renew,25,renewals=2,rejected: renewal limit reached
+core,mobile third renewal,mobiles,normal,ACTIVE,renew,10,renewals=2,ACTIVE expiresDay=30
+core,mobile fourth renewal,mobiles,normal,ACTIVE,renew,10,renewals=3,rejected: renewal limit reached
+core,property first renewal,property,normal,ACTIVE,renew,55,,ACTIVE expiresDay=120
+core,property second renewal,property,normal,ACTIVE,renew,55,renewals=1,rejected: renewal limit reached
+core,renew a draft,cars,normal,DRAFT,renew,0,,rejected: cannot renew: ad is DRAFT
+# Rule 6: pause. The runner pauses on day 0. Paused days push expiry back, up to 30 in the ad's life.
+stretch,pause live ad,cars,normal,ACTIVE,pause,5,,PAUSED
+stretch,resume after 10 days,cars,normal,PAUSED,resume,10,,ACTIVE expiresDay=40
+stretch,paused ad does not expire,cars,normal,PAUSED,resume,35,,ACTIVE expiresDay=60
+stretch,resume credits only remaining allowance,cars,normal,PAUSED,resume,10,pausedDays=25,ACTIVE expiresDay=35
+stretch,pause allowance used,cars,normal,ACTIVE,pause,5,pausedDays=30,rejected: pause allowance used
+# Gap: renewal does not reset the pause allowance.
+stretch,renewal keeps pause allowance used,cars,normal,ACTIVE,pause,5,renewals=1;pausedDays=30,rejected: pause allowance used
+stretch,pause a paused ad,cars,normal,PAUSED,pause,5,,rejected: cannot pause: ad is PAUSED
+stretch,resume a live ad,cars,normal,ACTIVE,resume,5,,rejected: cannot resume: ad is ACTIVE
+# Rule 7: sold
+stretch,sell live ad,cars,normal,ACTIVE,sell,5,,SOLD
+stretch,sell paused ad,cars,normal,PAUSED,sell,5,,SOLD
+stretch,sell a draft,cars,normal,DRAFT,sell,0,,rejected: cannot sell: ad is DRAFT
+stretch,sold ad cannot be edited,cars,normal,SOLD,edit,5,,rejected: cannot edit: ad is SOLD
+stretch,sold ad cannot be renewed,cars,normal,SOLD,renew,25,,rejected: cannot renew: ad is SOLD
+# Rule 8: trusted sellers skip review, except property. Gap: a big price edit also skips review.
+stretch,trusted car goes live on submit,cars,trusted,DRAFT,submit,0,,ACTIVE expiresDay=30
+stretch,trusted property still reviewed,property,trusted,DRAFT,submit,0,,PENDING_REVIEW
+stretch,trusted resubmit goes live,mobiles,trusted,REJECTED,submit,2,,ACTIVE expiresDay=17
+stretch,trusted title edit stays live,cars,trusted,ACTIVE,edit,3,title=New title,ACTIVE expiresDay=30
+stretch,trusted big price edit stays live,cars,trusted,ACTIVE,edit,3,price=+50%,ACTIVE expiresDay=30
+stretch,trusted property price edit reviewed,property,trusted,ACTIVE,edit,3,price=+50%,PENDING_REVIEW
