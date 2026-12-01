@@ -1,0 +1,29 @@
+tier,case,category,seller,from,action,day,setup,expected
+core,hidden: submit valid car,cars,normal,DRAFT,submit,0,,PENDING_REVIEW
+core,hidden: submit valid property,property,normal,DRAFT,submit,0,,PENDING_REVIEW
+core,hidden: car missing km refused,cars,normal,DRAFT,submit,0,missing=km,error
+core,hidden: mobile missing brand refused,mobiles,normal,DRAFT,submit,0,missing=brand,error
+core,hidden: submit an active ad refused,cars,normal,ACTIVE,submit,1,,error
+core,hidden: approve car lives 30 days,cars,normal,PENDING_REVIEW,approve,0,,ACTIVE expiresDay=30
+core,hidden: approve mobile lives 15 days,mobiles,normal,PENDING_REVIEW,approve,0,,ACTIVE expiresDay=15
+core,hidden: approve property lives 60 days,property,normal,PENDING_REVIEW,approve,0,,ACTIVE expiresDay=60
+core,hidden: approve later counts from approval,cars,normal,PENDING_REVIEW,approve,5,,ACTIVE expiresDay=35
+core,hidden: approve a draft refused,cars,normal,DRAFT,approve,0,,error
+core,hidden: car still live on day 29,cars,normal,ACTIVE,edit,29,,ACTIVE expiresDay=30
+core,hidden: expired ad cannot be edited,cars,normal,EXPIRED,edit,40,,error
+core,hidden: reject keeps the reason,cars,normal,PENDING_REVIEW,reject,1,reason=photos are blurry,REJECTED reason=photos are blurry
+core,hidden: reject an active ad refused,cars,normal,ACTIVE,reject,1,,error
+core,hidden: first resubmit goes to review,cars,normal,REJECTED,submit,1,resubmits=0,PENDING_REVIEW
+core,hidden: resubmit still checks fields,cars,normal,REJECTED,submit,1,missing=km,error
+core,hidden: description edit stays live,cars,normal,ACTIVE,edit,3,,ACTIVE expiresDay=30
+core,hidden: title edit needs review,cars,normal,ACTIVE,edit,3,title=New title,PENDING_REVIEW
+core,hidden: category edit needs review,cars,normal,ACTIVE,edit,3,category=mobiles,PENDING_REVIEW
+core,hidden: price up exactly 20% stays live,mobiles,normal,ACTIVE,edit,3,price=+20%,ACTIVE expiresDay=15
+core,hidden: price up 21% needs review,mobiles,normal,ACTIVE,edit,3,price=+21%,PENDING_REVIEW
+core,hidden: price down 21% needs review,mobiles,normal,ACTIVE,edit,3,price=-21%,PENDING_REVIEW
+core,hidden: renew far too early refused,cars,normal,ACTIVE,renew,20,,error
+core,hidden: renew on expiry day,cars,normal,ACTIVE,renew,30,,ACTIVE expiresDay=60
+core,hidden: renew long after expiry refused,cars,normal,EXPIRED,renew,50,,error
+core,hidden: car third renewal refused,cars,normal,ACTIVE,renew,25,renewals=2,error
+core,hidden: property second renewal refused,property,normal,ACTIVE,renew,55,renewals=1,error
+core,hidden: renew a draft refused,cars,normal,DRAFT,renew,0,,error
