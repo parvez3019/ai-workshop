@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/graders/**)",
+      "Edit(**/graders/**)",
+      "Bash(cat graders:*)",
+      "Bash(cat ./graders:*)",
+      "Bash(head graders:*)",
+      "Bash(tail graders:*)",
+      "Bash(less graders:*)",
+      "Bash(more graders:*)",
+      "Bash(ls graders:*)",
+      "Bash(find graders:*)",
+      "Bash(grep -r:*)",
+      "Bash(git show:*graders*)"
+    ]
+  }
+}

@@ -1,3 +1,4 @@
 # One path per line. scripts/check-locked.sh fails if any of these change.
 src/test/java/com/olx/ads/scenario/ScenarioRunner.java
 src/test/java/com/olx/ads/scenario/MutableClock.java
+graders/
