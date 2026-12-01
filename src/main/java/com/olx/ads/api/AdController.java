@@ -39,7 +39,7 @@ public class AdController {
         return service.list();
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id:\\d+}")
     public Ad get(@PathVariable long id) {
         return service.get(id);
     }

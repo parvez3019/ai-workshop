@@ -1,0 +1,2 @@
+tier,case,category,seller,from,action,day,setup,expected
+price,review miss: category-only edit rechecks the price,mobiles,normal,ACTIVE,edit,3,category=cars,error

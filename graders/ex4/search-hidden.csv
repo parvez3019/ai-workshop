@@ -1,0 +1,3 @@
+tier,case,query,expected
+search,review miss: page size is capped,status=ACTIVE&size=500,error
+search,review miss: minPrice above maxPrice is refused,minPrice=10&maxPrice=5,error
