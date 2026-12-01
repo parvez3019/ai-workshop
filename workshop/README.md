@@ -26,7 +26,7 @@ git add -A && git commit -m "..."   # graders check your last commit
 ./scripts/grade.sh ex0          # ex0 … ex4; ex5 takes the commit before your fix
 ./scripts/grade.sh compare      # Ex 0 vs Ex 1 scorecards
 ```
-Run it on the host (not inside Docker). Add `--docker` if you build with Docker.
+Or `make grade EX=ex0` (`make help` lists every shortcut). Run it on the host (not inside Docker). Add `--docker` if you build with Docker.
 Graders for exercises you haven't done yet fail. That's expected.
 Grader cases live in `graders/`. Your agent must not read them; Claude Code and Cursor are blocked from it.
 

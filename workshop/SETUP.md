@@ -39,6 +39,9 @@ Need bash and git (Windows: Git Bash or WSL). Never run them inside the containe
 ./scripts/grade.sh ex0 --docker  # same, building in Docker
 ```
 
+**Shortcuts:** `make help` lists them all (`make test TIER=core`, `make grade EX=ex2`, `make run`; add `DOCKER=1` for Docker).
+Windows without `make`: use the commands above.
+
 ## 4. AI coding tool
 Use whatever you already have: Claude Code, Cursor, Codex, Copilot, or another agent.
 It must be able to read and edit files in the repo, run shell commands, and run in more than one folder at once (Ex 4).
