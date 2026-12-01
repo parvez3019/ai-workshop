@@ -2,6 +2,7 @@ package com.olx.ads.service;
 
 import com.olx.ads.domain.Ad;
 import com.olx.ads.domain.AdStatus;
+import com.olx.ads.moderation.ModerationClient;
 import com.olx.ads.repository.AdRepository;
 import com.olx.ads.repository.SellerRepository;
 import org.springframework.http.HttpStatus;
@@ -19,11 +20,13 @@ public class AdService {
     private final AdRepository ads;
     private final SellerRepository sellers;
     private final Clock clock;
+    private final ModerationClient moderation;
 
-    public AdService(AdRepository ads, SellerRepository sellers, Clock clock) {
+    public AdService(AdRepository ads, SellerRepository sellers, Clock clock, ModerationClient moderation) {
         this.ads = ads;
         this.sellers = sellers;
         this.clock = clock;
+        this.moderation = moderation;
     }
 
     public Ad create(AdRequest request) {
@@ -42,7 +45,6 @@ public class AdService {
         return ads.save(ad);
     }
 
-    @Transactional(readOnly = true)
     public Ad get(long id) {
         return ads.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "ad not found"));
     }
@@ -50,6 +52,17 @@ public class AdService {
     @Transactional(readOnly = true)
     public List<Ad> list() {
         return ads.findAll();
+    }
+
+    /** Asks moderation about the ad. Rejected: REJECTED with the reason. Otherwise unchanged. */
+    public Ad moderate(long id) {
+        Ad ad = get(id);
+        ModerationClient.ModerationResult result = moderation.moderate(ad);
+        if (!result.approved()) {
+            ad.setStatus(AdStatus.REJECTED);
+            ad.setRejectionReason(result.reason());
+        }
+        return ad;
     }
 
     public Ad submit(long id) { throw notImplemented(); }

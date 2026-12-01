@@ -49,6 +49,11 @@ public class AdController {
         return service.edit(id, changes);
     }
 
+    @PostMapping("/{id}/moderate")
+    public Ad moderate(@PathVariable long id) {
+        return service.moderate(id);
+    }
+
     @PostMapping("/{id}/submit")
     public Ad submit(@PathVariable long id) {
         return service.submit(id);
