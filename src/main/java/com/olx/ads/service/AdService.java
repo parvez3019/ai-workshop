@@ -49,12 +49,15 @@ public class AdService {
     private final SellerRepository sellers;
     private final ActivationPipeline activation;
     private final Clock clock;
+    private final PriceValidator prices;
 
-    public AdService(AdRepository ads, SellerRepository sellers, ActivationPipeline activation, Clock clock) {
+    public AdService(AdRepository ads, SellerRepository sellers, ActivationPipeline activation, Clock clock,
+                     PriceValidator prices) {
         this.ads = ads;
         this.sellers = sellers;
         this.activation = activation;
         this.clock = clock;
+        this.prices = prices;
     }
 
     public Ad create(AdRequest request) {
@@ -93,6 +96,7 @@ public class AdService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, attr + " is required");
             }
         }
+        prices.validate(ad.getCategory(), ad.getPrice());
         if (ad.getStatus() == REJECTED) ad.setResubmitCount(ad.getResubmitCount() + 1);
         ad.setRejectionReason(null);
         if (skipsReview(ad)) activate(ad);
@@ -125,6 +129,10 @@ public class AdService {
         Ad ad = load(id);
         require(ad, "edit", DRAFT, PENDING_REVIEW, REJECTED, ACTIVE);
         if (ad.getStatus() == REJECTED && locked(ad)) throw conflict("ad is locked");
+        if (changes.price() != null || changes.category() != null) {
+            prices.validate(Objects.requireNonNullElse(changes.category(), ad.getCategory()),
+                    Objects.requireNonNullElse(changes.price(), ad.getPrice()));
+        }
 
         boolean needsReview = false;
         if (changes.title() != null && !changes.title().equals(ad.getTitle())) {
