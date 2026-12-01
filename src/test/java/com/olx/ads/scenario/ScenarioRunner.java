@@ -39,7 +39,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 /**
  * Runs every CSV in src/test/resources/scenarios/ (not sub-folders) as black-box tests through the API.
- * One row = one test, named "file: case". Filter with -Dscenario.tier=core (default: all tiers).
+ * One row = one test, named "file: case". Filter with -Dscenario.tier=core or core,stretch (default: all tiers).
  * Read another folder with -Dscenario.dir=/abs/path (used by scripts/grade.sh).
  *
  * Ad scenarios:     tier,case,category,seller,from,action,day,setup,expected
@@ -51,6 +51,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @Import(MutableClock.Config.class)
 class ScenarioRunner {
     static final Instant T0 = Instant.parse("2026-01-01T10:00:00Z");
+    /** One line per row: PASS|FAIL, name, first line of the message. Read by scripts/grade.sh. */
+    private static final Path RESULTS = Path.of("target/scenario-results.tsv");
     private static final long SELLER_NORMAL = 1L;
     private static final long SELLER_TRUSTED = 2L;
 
@@ -63,6 +65,8 @@ class ScenarioRunner {
     @TestFactory
     Stream<DynamicTest> scenarios() throws Exception {
         String tier = System.getProperty("scenario.tier", "").trim();
+        Files.createDirectories(RESULTS.getParent());
+        Files.deleteIfExists(RESULTS);
         List<DynamicTest> tests = new ArrayList<>();
         for (Path file : csvFiles(scenarioDir())) {
             List<String> lines = dataLines(file);
@@ -70,12 +74,18 @@ class ScenarioRunner {
             List<String> header = Arrays.asList(lines.get(0).split(",", -1));
             for (String line : lines.subList(1, lines.size())) {
                 Map<String, String> row = toRow(header, line, file);
-                if (!tier.isEmpty() && !tier.equals(row.get("tier"))) continue;
+                if (!tier.isEmpty() && !List.of(tier.split(",")).contains(row.get("tier"))) continue;
                 String name = file.getFileName() + ": " + row.get("case");
                 tests.add(DynamicTest.dynamicTest(name, () -> {
-                    reset();
-                    if (header.contains("query")) runSearch(row);
-                    else runAd(row);
+                    try {
+                        reset();
+                        if (header.contains("query")) runSearch(row);
+                        else runAd(row);
+                        record("PASS", name, "");
+                    } catch (Throwable t) {
+                        record("FAIL", name, String.valueOf(t.getMessage()));
+                        throw t;
+                    }
                 }));
             }
         }
@@ -296,6 +306,11 @@ class ScenarioRunner {
         String body = result.getResponse().getContentAsString();
         if (code < 400) fail("expected rejection '" + reason + "', got HTTP " + code + " " + body);
         assertThat(json.readTree(body).path("error").asText()).as("error (HTTP %d)", code).isEqualTo(reason);
+    }
+
+    private static synchronized void record(String outcome, String name, String message) throws Exception {
+        String line = outcome + "\t" + name + "\t" + message.lines().findFirst().orElse("").replace('\t', ' ') + "\n";
+        Files.writeString(RESULTS, line, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
     }
 
     private void reset() {

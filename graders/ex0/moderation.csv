@@ -1,0 +1,5 @@
+tier,case,category,seller,from,action,day,setup,expected
+grader,clean ad stays as it is,mobiles,normal,DRAFT,moderate,0,,DRAFT
+grader,banned ad is rejected with the reason,mobiles,normal,DRAFT,moderate,0,title=Banned replica watch,REJECTED reason=prohibited content
+grader,slow moderation fails fast (under 2s),cars,normal,DRAFT,moderate,0,stubDelayMs=3000;maxMs=2000,error
+grader,moderation down fails safely,cars,normal,DRAFT,moderate,0,stubFail=true,error
