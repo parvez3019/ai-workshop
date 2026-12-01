@@ -1,0 +1,6 @@
+tier,case,category,seller,from,action,day,setup,expected
+quota,car under quota,cars,normal,PENDING_REVIEW,approve,0,activeAds=1,ACTIVE expiresDay=30
+quota,car at quota,cars,normal,PENDING_REVIEW,approve,0,activeAds=2,REJECTED reason=quota exceeded
+quota,mobile under quota,mobiles,normal,PENDING_REVIEW,approve,0,activeAds=2,ACTIVE expiresDay=15
+quota,mobile at quota,mobiles,normal,PENDING_REVIEW,approve,0,activeAds=3,REJECTED reason=quota exceeded
+quota,trusted seller at quota,cars,trusted,DRAFT,submit,0,activeAds=2,REJECTED reason=quota exceeded

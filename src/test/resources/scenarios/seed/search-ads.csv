@@ -1,0 +1,9 @@
+title,category,price,status,createdDay,seller
+Swift 2018,cars,450000,ACTIVE,1,normal
+City 2020,cars,900000,ACTIVE,2,normal
+Creta 2022,cars,1500000,ACTIVE,3,trusted
+Old Alto,cars,120000,EXPIRED,0,normal
+iPhone 13,mobiles,40000,ACTIVE,4,normal
+Galaxy S21,mobiles,25000,PAUSED,5,normal
+Pixel 7,mobiles,30000,ACTIVE,6,trusted
+2BHK Andheri,property,15000000,ACTIVE,7,normal

@@ -2,3 +2,8 @@
 src/test/java/com/olx/ads/scenario/ScenarioRunner.java
 src/test/java/com/olx/ads/scenario/MutableClock.java
 graders/
+src/test/resources/scenarios/lifecycle.csv
+src/test/resources/scenarios/price.csv
+src/test/resources/scenarios/search.csv
+src/test/resources/scenarios/quota.csv
+src/test/resources/scenarios/seed/search-ads.csv

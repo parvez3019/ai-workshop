@@ -50,4 +50,7 @@ public class Ad {
     private int resubmitCount;
     private int renewalCount;
     private int pausedDays;
+    /** Price at the last approval. Edits compare against it for the 20% rule. */
+    private Long approvedPrice;
+    private Instant pausedAt;
 }

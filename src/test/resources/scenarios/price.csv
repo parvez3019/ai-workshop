@@ -1,0 +1,12 @@
+tier,case,category,seller,from,action,day,setup,expected
+price,valid car price,cars,normal,DRAFT,submit,0,price=500000,PENDING_REVIEW
+price,car at minimum,cars,normal,DRAFT,submit,0,price=50000,PENDING_REVIEW
+price,car at maximum,cars,normal,DRAFT,submit,0,price=50000000,PENDING_REVIEW
+price,zero price,cars,normal,DRAFT,submit,0,price=0,rejected: price must be positive
+price,negative price,mobiles,normal,DRAFT,submit,0,price=-5,rejected: price must be positive
+price,car below minimum,cars,normal,DRAFT,submit,0,price=49999,rejected: price below minimum for cars
+price,car above maximum,cars,normal,DRAFT,submit,0,price=50000001,rejected: price above maximum for cars
+price,property below minimum,property,normal,DRAFT,submit,0,price=400000,rejected: price below minimum for property
+price,edit to valid price,mobiles,normal,ACTIVE,edit,3,price=+10%,ACTIVE expiresDay=15
+price,edit to zero,mobiles,normal,ACTIVE,edit,3,price=0,rejected: price must be positive
+price,edit below minimum,mobiles,normal,ACTIVE,edit,3,price=500,rejected: price below minimum for mobiles

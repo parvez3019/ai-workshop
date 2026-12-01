@@ -1,0 +1,8 @@
+tier,case,query,expected
+search,cars newest first,category=cars&status=ACTIVE,titles: Creta 2022|City 2020|Swift 2018
+search,price range,category=cars&status=ACTIVE&minPrice=500000&maxPrice=1000000,titles: City 2020
+search,price bounds inclusive,category=cars&status=ACTIVE&minPrice=450000&maxPrice=900000,titles: City 2020|Swift 2018
+search,status filter,status=PAUSED,titles: Galaxy S21
+search,first page,status=ACTIVE&page=0&size=3,titles: 2BHK Andheri|Pixel 7|iPhone 13
+search,second page,status=ACTIVE&page=1&size=3,titles: Creta 2022|City 2020|Swift 2018
+search,no match,category=property&status=ACTIVE&maxPrice=1000,titles:
