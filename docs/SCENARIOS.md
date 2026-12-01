@@ -4,9 +4,9 @@ Tests are data. Every CSV in `src/test/resources/scenarios/` (not sub-folders) i
 through the HTTP API. One row = one test, named `file: case`.
 
 ```bash
-./mvnw -B test                              # all rows
-./mvnw -B test -Dscenario.tier=core         # one tier; a comma list works too: core,stretch
-make test TIER=core                         # same, via make
+make test                                   # all rows
+make test TIER=core                         # one tier; a comma list works too: TIER=core,stretch
+make test TIER=core DOCKER=1                # in Docker
 ```
 Rules: no commas inside a cell (use `;`), lines starting with `#` are comments.
 After a run, `target/scenario-results.tsv` lists each row with PASS/FAIL and the first line of the failure.
@@ -19,7 +19,7 @@ core,missing km,cars,normal,DRAFT,submit,0,missing=km,rejected: km is required
 
 | Column | Meaning |
 |---|---|
-| `tier` | Group name for `-Dscenario.tier` (`core`, `stretch`, `price`, …) |
+| `tier` | Group name for `make test TIER=…` (`core`, `stretch`, `price`, …) |
 | `case` | Readable name |
 | `category` | `cars`, `mobiles`, `property` |
 | `seller` | `normal` or `trusted` |
@@ -68,4 +68,4 @@ Before each row the runner loads the ads in `scenarios/seed/search-ads.csv` and 
 `expected` is `titles: A|B` (in order; `titles:` alone for none), `rejected: <reason>`, or `error`.
 
 ## Running another folder
-`-Dscenario.dir=<path>` runs the CSVs in that folder instead (this is how `grade.sh` runs hidden cases).
+The runner property `scenario.dir` points it at another folder of CSVs. `make grade` uses it to run hidden cases; you don't need it yourself.

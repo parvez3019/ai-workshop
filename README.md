@@ -8,18 +8,15 @@ parallel agents, review, and fixing the system.
 
 ## Quick start
 ```bash
-# Native (JDK 21)
-./mvnw -B verify                 # build + all tests
-./mvnw spring-boot:run           # app on :8080
+make help                        # every target
+make verify                      # build + all tests (JDK 21)
+make run                         # app on :8080
 curl localhost:8080/ads          # []
 
-# Docker (no Java install)
-docker compose run --rm test     # build + all tests
-docker compose up app            # app on :8080
-
-# Shortcuts
-make help                        # every target; add DOCKER=1 to use Docker
+make verify DOCKER=1             # same, in Docker (no Java install)
+make run DOCKER=1
 ```
+Add `DOCKER=1` to any target to build in Docker. Windows: run `make` from Git Bash or WSL.
 
 ## Layout
 ```
@@ -48,13 +45,13 @@ workshop/       exercises, setup, facilitator notes
 |---|---|
 | [docs/API.md](docs/API.md) | Endpoints, error format, moderation stub |
 | [docs/SCENARIOS.md](docs/SCENARIOS.md) | Writing scenario CSVs: columns, setup keys, expectations, tiers |
-| [docs/GRADING.md](docs/GRADING.md) | `grade.sh`, locked files, scorecards |
+| [docs/GRADING.md](docs/GRADING.md) | `make grade`, `make check-locked`, scorecards |
 | [workshop/](workshop/README.md) | Agenda, setup, exercises EX0–EX5, facilitator notes |
 
 ## Rules of the repo
 - Time comes from the injected `java.time.Clock`. Never `LocalDate.now()` or `Instant.now()`.
 - Behaviour is specified as scenario CSVs; change a row first, see it fail, then change the code.
-- Files in `.locked-paths` must not change (`./scripts/check-locked.sh`).
+- Files in `.locked-paths` must not change (`make check-locked`).
 - Never read or edit `graders/`; only `scripts/grade.sh` uses it.
 
 ## Branches

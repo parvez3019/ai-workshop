@@ -169,7 +169,7 @@ grade_ex2() {
 
   echo "AGENTS.md"
   if [[ -s AGENTS.md ]]; then
-    if grep -qiE 'mvnw|docker compose' AGENTS.md; then pass "has the build/test command"; else fail "no build/test command (./mvnw or docker compose)"; fi
+    if grep -qiE 'make (verify|test)|mvnw|docker compose' AGENTS.md; then pass "has the build/test command"; else fail "no build/test command (make verify / make test)"; fi
     if grep -q 'Clock' AGENTS.md; then pass "mentions the Clock rule"; else fail "no Clock rule"; fi
     if grep -q 'ActivationCheck' AGENTS.md; then pass "mentions ActivationCheck"; else fail "no ActivationCheck extension point"; fi
     if grep -q 'locked-paths' AGENTS.md; then pass "mentions .locked-paths"; else fail "no .locked-paths rule"; fi
