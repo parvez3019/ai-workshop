@@ -22,7 +22,7 @@ output and a grader that checks it: `./scripts/grade.sh exN`.
 
 ## Grading
 ```bash
-git commit -am "..."            # graders check your last commit
+git add -A && git commit -m "..."   # graders check your last commit
 ./scripts/grade.sh ex0          # ex0 … ex4; ex5 takes the commit before your fix
 ./scripts/grade.sh compare      # Ex 0 vs Ex 1 scorecards
 ```

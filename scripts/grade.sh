@@ -66,12 +66,12 @@ run_tests() { # run_tests <worktree> <scenario dir relative to worktree, or ""> 
   local wt="$1" rel="$2"
   shift 2
   local props=("$@")
-  if [[ -n "$rel" ]]; then
-    if ((DOCKER)); then props+=("-Dscenario.dir=/workspace/$rel"); else props+=("-Dscenario.dir=$wt/$rel"); fi
-  fi
+  [[ -n "$rel" ]] && props+=("-Dscenario.dir=$rel") # relative to the worktree: same for native, Docker and Windows
   rm -rf "$wt/target/scenario-results.tsv" "$wt/target/surefire-reports"
   if ((DOCKER)); then
     (cd "$wt" && docker compose run --rm test mvn -B -q test ${props[@]+"${props[@]}"}) >"$wt/.grade.log" 2>&1
+    # Linux: the container writes target/ as root; hand it back so cleanup and the next run can delete it
+    (cd "$wt" && docker compose run --rm test chown -R "$(id -u):$(id -g)" target) >/dev/null 2>&1
   else
     (cd "$wt" && ./mvnw -B -q test ${props[@]+"${props[@]}"}) >"$wt/.grade.log" 2>&1
   fi
@@ -179,13 +179,29 @@ grade_ex2() {
 
   echo "lifecycle.csv"
   if [[ ! -f "$csv" ]]; then fail "$csv is missing"; summary; fi
+  # Comment and blank lines are skipped (as the runner does); CRLF is tolerated.
+  local skip='{sub(/\r$/, "")} /^#/ || NF==0 {next}'
   local bad
-  bad="$(awk -F, 'NR==1{n=NF; next} /^#/ || NF==0 {next} NF!=n {print "    line " NR ": " NF " cells, header has " n}' "$csv")"
-  if [[ -z "$bad" ]]; then pass "every row has the header's columns"; else fail "rows with the wrong number of cells (use ; inside a cell):"; echo "$bad"; fi
+  bad="$(awk -F, "$skip"' !h++ {n=NF; next} NF!=n {print "    line " NR ": " NF " cells, header has " n}' "$csv")"
+  if [[ -z "$bad" ]]; then
+    pass "every row has the header's columns"
+  else
+    fail "rows with the wrong number of cells (use ; inside a cell, not ,):"
+    echo "$bad"
+    echo "  Fix these rows first: the runner can't read the file, so the other checks can't run."
+    summary
+  fi
+  local col
+  for col in tier category action day; do
+    if ! awk -F, "$skip"' !h++ {for(i=1;i<=NF;i++) if ($i=="'"$col"'") f=1; exit} END{exit !f}' "$csv"; then
+      fail "header has no '$col' column"
+      summary
+    fi
+  done
 
   # column positions by header name
   local cols
-  cols='NR==1{for(i=1;i<=NF;i++) c[$i]=i; next} /^#/ || NF==0 {next}'
+  cols="$skip"' !h++ {for(i=1;i<=NF;i++) c[$i]=i; next}'
   local missing=""
   for action in submit approve reject edit renew; do
     awk -F, "$cols"' $c["tier"]=="core" && $c["action"]=="'"$action"'" {found=1} END{exit !found}' "$csv" || missing="$missing $action"

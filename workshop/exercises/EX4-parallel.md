@@ -27,7 +27,9 @@ Fix what the review finds, in the task's worktree, with a test first.
 ## 3. Merge and grade (10 min)
 ```bash
 git switch -c ex4-merge ex3-done
-git merge task-price task-search task-quota
+git merge task-price      # one at a time: resolve any conflict, then the next
+git merge task-search
+git merge task-quota
 ./mvnw -B verify && ./scripts/check-locked.sh
 ./scripts/grade.sh ex4
 ```
