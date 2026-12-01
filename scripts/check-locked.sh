@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Fails if any path in .locked-paths differs from the commit this branch started from.
-# The start point is the oldest entry in the branch's reflog (where `git worktree add -b` or
-# `git checkout` created it). Override it with: ./scripts/check-locked.sh <base-ref>
+# Fails if any path in .locked-paths differs from the commit this branch started from:
+# the merge-base with its upstream if it tracks one, else the oldest entry in its reflog
+# (where `git worktree add -b` created it). Override with: ./scripts/check-locked.sh <base-ref>
 # Run on the host, not in Docker: worktree .git paths only resolve on the host.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -13,8 +13,14 @@ if [[ -z "$base" ]]; then
     echo "Detached HEAD: pass the base, e.g. ./scripts/check-locked.sh ex2-done" >&2
     exit 2
   fi
-  base="$(git reflog show --format=%H "refs/heads/$branch" 2>/dev/null | tail -n 1)"
-  [[ -n "$base" ]] || base="$branch"
+  if upstream="$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null)"; then
+    # Tracks a remote branch (main, ex2-done after checkout): compare with it, so pulls don't count.
+    base="$(git merge-base HEAD "$upstream")"
+  else
+    # Local branch (e.g. a worktree branch): where it was created.
+    base="$(git reflog show --format=%H "refs/heads/$branch" 2>/dev/null | tail -n 1)"
+    [[ -n "$base" ]] || base="$branch"
+  fi
 fi
 
 paths=()
