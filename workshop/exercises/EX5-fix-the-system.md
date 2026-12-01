@@ -17,14 +17,14 @@ Pick **one** mistake your agent made today (Ex 0 is a good source). Don't fix th
 before=$(git rev-parse HEAD)          # the commit before your fix
 # ... add the line / lock / row, and the code fix if you added a row ...
 git add -A && git commit -m "Ex5: fix the system"
-./scripts/grade.sh ex5 $before
+make grade EX=ex5 BEFORE=$before
 ```
 
 ## Expected output
 - One commit containing at least one new AGENTS.md line, `.locked-paths` entry, or scenario row.
 
 ## How it's tested
-`./scripts/grade.sh ex5 <before>` lists what changed in AGENTS.md, `.locked-paths` and the scenario CSVs. Each new
+`make grade EX=ex5 BEFORE=<commit>` lists what changed in AGENTS.md, `.locked-paths` and the scenario CSVs. Each new
 scenario row is run at `<before>` and at your commit: it must be **red before and green after**. A row that was
 already green proves nothing and fails.
 

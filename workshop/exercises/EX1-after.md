@@ -30,8 +30,8 @@ Restart your agent. Check: ask it "which skills do you have?" and find brainstor
 5. Commit and grade:
    ```bash
    git add -A && git commit -m "Ex1: after"
-   ./scripts/grade.sh ex1
-   ./scripts/grade.sh compare
+   make grade EX=ex1
+   make compare
    ```
 
 **Tool without plugins?** Fallback prompts, in order:
@@ -47,7 +47,7 @@ Restart your agent. Check: ask it "which skills do you have?" and find brainstor
 - `.workshop/scorecard-ex1.txt` and the `compare` table.
 
 ## How it's tested
-Same hidden cases as Ex 0 (`./scripts/grade.sh ex1`), same scorecard. `compare` puts both side by side:
+Same hidden cases as Ex 0 (`make grade EX=ex1`), same scorecard. `compare` puts both side by side:
 cases passed, lines changed, test files, questions asked, minutes.
 
 ## Debrief (3 min, whole room)
@@ -56,7 +56,7 @@ cases passed, lines changed, test files, questions asked, minutes.
 - What did the agent's replies look like with Caveman on?
 
 ## Done when
-- [ ] `grade.sh compare` shows both runs
+- [ ] `make compare` shows both runs
 - [ ] One sentence written down: what changed between the runs, and which plugin caused it
 
-**Behind?** `git switch ex1-done` and run `./scripts/grade.sh ex1` to see the reference result.
+**Behind?** `git switch ex1-done` and run `make grade EX=ex1` to see the reference result.
