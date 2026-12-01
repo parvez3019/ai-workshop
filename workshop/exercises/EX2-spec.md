@@ -76,14 +76,14 @@ Commit AGENTS.md and the CSV, **no production code**. This is your spec PR: if y
 open a PR; otherwise swap laptops with the next pair and review `git diff main...spec` for 2 minutes.
 ```bash
 git add -A && git commit -m "Ex2: context + lifecycle spec"
-./scripts/grade.sh ex2          # about 2 minutes
+make grade EX=ex2               # about 2 minutes
 ```
 
 ## Expected output
 - `AGENTS.md` (+ `CLAUDE.md` for Claude Code), `lifecycle.csv`, on branch `spec`, no changes under `src/main`.
 
 ## How it's tested
-`./scripts/grade.sh ex2` checks, black box:
+`make grade EX=ex2` checks, black box:
 - AGENTS.md has the build/test command, the Clock rule, ActivationCheck and the `.locked-paths` rule.
 - Every CSV row has the header's columns.
 - Core rows cover submit, approve, reject, edit and renew; the expiry boundary (expiry day and the day after); a renewal-window edge.
@@ -94,7 +94,7 @@ git add -A && git commit -m "Ex2: context + lifecycle spec"
   ambiguous rule. Bring those to the debrief; don't "fix" them.
 
 ## Done when
-- [ ] `grade.sh ex2` passes, or you know which checks fail and why
+- [ ] `make grade EX=ex2` passes, or you know which checks fail and why
 - [ ] Your spec was reviewed by your partner or another pair
 
 **Behind at 1:30?** Commit what you have. In Ex 3, start from `ex2-done` instead of `spec`.

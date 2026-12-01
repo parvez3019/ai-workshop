@@ -25,23 +25,23 @@ Superpowers: write a plan, then execute. Fallback prompt:
 ## 4. Grade (5 min)
 ```bash
 git add -A && git commit -m "Ex3: lifecycle"
-./scripts/grade.sh ex3
+make grade EX=ex3
 ```
 
 ## Expected output
 - Branch `lifecycle` in `../ads-lifecycle`, rules 1–5 implemented, `lifecycle.csv` unchanged and locked.
 
 ## How it's tested
-`./scripts/grade.sh ex3`, black box through the HTTP API:
+`make grade EX=ex3`, black box through the HTTP API:
 - Your own `core` rows all pass.
 - Hidden rows pass: the rules the brief states plainly (required fields, durations, review triggers, limits). They don't
   depend on your answers to the ambiguous rules, and they check only that a refused call fails, not its message.
-- `check-locked.sh` is OK: your spec wasn't edited to make tests pass.
+- `make check-locked` is OK: your spec wasn't edited to make tests pass.
 
 ## Done when
-- [ ] `grade.sh ex3` passes
+- [ ] `make grade EX=ex3` passes
 - [ ] You can explain every file the agent changed
 
-**Stretch:** rules 6–8 (`-Dscenario.tier=stretch`).
+**Stretch:** rules 6–8 (`make test TIER=stretch`).
 **Behind at 2:05?** Ex 4 starts from `ex3-done`, so you lose nothing.
 **Note anything the agent got wrong.** You'll use it in Ex 5.

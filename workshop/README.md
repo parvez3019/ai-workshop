@@ -4,7 +4,7 @@
 
 You'll do one task with a plain agent, install the workflow plugins, and do the same task again.
 Then you practise each part of the workflow on a real service. Every exercise ends with a defined
-output and a grader that checks it: `./scripts/grade.sh exN`.
+output and a grader that checks it: `make grade EX=exN`.
 
 | Time | Block | Material |
 |---|---|---|
@@ -23,10 +23,10 @@ output and a grader that checks it: `./scripts/grade.sh exN`.
 ## Grading
 ```bash
 git add -A && git commit -m "..."   # graders check your last commit
-./scripts/grade.sh ex0          # ex0 … ex4; ex5 takes the commit before your fix
-./scripts/grade.sh compare      # Ex 0 vs Ex 1 scorecards
+make grade EX=ex0                   # ex0 … ex4; Ex 5: make grade EX=ex5 BEFORE=<commit>
+make compare                        # Ex 0 vs Ex 1 scorecards
 ```
-Or `make grade EX=ex0` (`make help` lists every shortcut). Run it on the host (not inside Docker). Add `--docker` if you build with Docker.
+`make help` lists every target. Run it on the host (not inside Docker). Add `DOCKER=1` if you build with Docker.
 Graders for exercises you haven't done yet fail. That's expected.
 Grader cases live in `graders/`. Your agent must not read them; Claude Code and Cursor are blocked from it.
 

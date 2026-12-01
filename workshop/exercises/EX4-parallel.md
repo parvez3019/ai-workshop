@@ -3,7 +3,7 @@
 **Goal:** Stop typing, start orchestrating. Three tasks, three worktrees, three agents, running at once. Then review.
 **Article:** §4 Break the sequential habit · §6 Domain skills (review).
 Everything starts from `ex3-done`. Each task has a prefilled, locked scenario CSV.
-Run one task's scenarios with `-Dscenario.tier=<price|search|quota>`.
+Run one task's scenarios with `make test TIER=<price|search|quota>`.
 
 ## 1. Dispatch (5 min)
 ```bash
@@ -30,8 +30,8 @@ git switch -c ex4-merge ex3-done
 git merge task-price      # one at a time: resolve any conflict, then the next
 git merge task-search
 git merge task-quota
-./mvnw -B verify && ./scripts/check-locked.sh
-./scripts/grade.sh ex4
+make verify && make check-locked
+make grade EX=ex4
 ```
 
 ---
@@ -58,14 +58,14 @@ A seller can have at most N active ads per category (`rules/quotas.yml`). Approv
 - Branch `ex4-merge` with all three tasks merged cleanly, full suite green, locks OK.
 
 ## How it's tested
-`./scripts/grade.sh ex4`, black box:
+`make grade EX=ex4`, black box:
 - All task scenarios pass.
 - Hidden cases a good review catches, each printed as `review miss: …`: API limits on search, validation on every
   path that changes a price, and two simultaneous approvals racing for the last quota slot (a real HTTP race test).
-- `check-locked.sh` is OK.
+- `make check-locked` is OK.
 
 ## Done when
-- [ ] `grade.sh ex4` passes, or you know which review misses remain and why
+- [ ] `make grade EX=ex4` passes, or you know which review misses remain and why
 - [ ] For Task C: did your agent ask anything you didn't expect? Note it.
 
-**Behind at 2:38?** `git switch ex4-done && ./scripts/grade.sh ex4` shows the reference result.
+**Behind at 2:38?** `git switch ex4-done && make grade EX=ex4` shows the reference result.

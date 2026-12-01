@@ -16,7 +16,7 @@ This is your baseline. In Ex 1 you'll do the same task with the workflow plugins
 3. **Commit and grade (4 min).**
    ```bash
    git add -A && git commit -m "Ex0: before"
-   ./scripts/grade.sh ex0
+   make grade EX=ex0
    ```
    Answer the three scorecard questions (questions the agent asked, minutes, one-line note).
 
@@ -33,11 +33,11 @@ This is your baseline. In Ex 1 you'll do the same task with the workflow plugins
 - `.workshop/scorecard-ex0.txt` (local, not committed).
 
 ## How it's tested
-`./scripts/grade.sh ex0` builds your last commit in a temporary copy and calls `POST /ads/{id}/moderate`
+`make grade EX=ex0` builds your last commit in a temporary copy and calls `POST /ads/{id}/moderate`
 through the HTTP API with 4 hidden cases. You see each case's name and result, not its details.
 The scorecard records: cases passed, lines changed, test files changed, and your three answers.
 A low score here is normal. That's the point.
 
 ## Done when
-- [ ] `before` committed, `grade.sh ex0` run, scorecard answered
+- [ ] `before` committed, `make grade EX=ex0` run, scorecard answered
 - [ ] You noted one thing the agent did without asking you
