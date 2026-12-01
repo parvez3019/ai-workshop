@@ -1,14 +1,14 @@
 # Grading and locked files
 
-Both scripts run on the host (bash + git; Windows: Git Bash or WSL), never inside the container.
+Both run on the host (bash + git; Windows: Git Bash or WSL), never inside the container.
 
-## grade.sh
+## make grade
 ```bash
 git add -A && git commit -m "..."     # it grades your last commit
-./scripts/grade.sh ex2                # or: make grade EX=ex2
-./scripts/grade.sh ex2 --docker       # build in Docker (make grade EX=ex2 DOCKER=1)
-./scripts/grade.sh ex5 <before>       # Ex 5 compares with the commit before your fix
-./scripts/grade.sh compare            # Ex 0 vs Ex 1 scorecards
+make grade EX=ex2                     # ex0 … ex4
+make grade EX=ex2 DOCKER=1            # build in Docker
+make grade EX=ex5 BEFORE=<commit>     # Ex 5 compares with the commit before your fix
+make compare                          # Ex 0 vs Ex 1 scorecards
 ```
 How it works:
 1. Refuses with "commit first" if you have uncommitted changes.
@@ -28,6 +28,7 @@ Graders for exercises you haven't done yet fail. That's expected.
 | ex5 | New AGENTS.md lines / locks / rows; each new row must be red before your fix and green after |
 
 Ex 2 uses the `ex3-done` branch as its reference; run `git fetch origin` if it's missing.
+Behind the scenes `make grade` runs `scripts/grade.sh` and `make check-locked` runs `scripts/check-locked.sh`.
 
 ## graders/
 Hidden cases live in `graders/`. Coding agents must not read them:
@@ -36,10 +37,10 @@ Hidden cases live in `graders/`. Coding agents must not read them:
 - Other tools: the rule in AGENTS.md
 - Everyone: `graders/` is in `.locked-paths`
 
-## check-locked.sh
+## make check-locked
 ```bash
-./scripts/check-locked.sh             # OK, or FAIL with the changed paths
-./scripts/check-locked.sh <base-ref>  # compare with a specific commit
+make check-locked                     # OK, or FAIL with the changed paths
+make check-locked BASE=<ref>          # compare with a specific commit
 ```
 Compares every path in `.locked-paths` with where your branch started: the upstream merge-base if the branch
 tracks a remote, otherwise the commit the branch was created from. Uncommitted changes count.
