@@ -51,6 +51,9 @@ Move a pair to the next checkpoint when:
 Tell them: "jump ahead and compare". Never frame it as failing.
 
 ## Ex 0 / Ex 1: what the scorecards usually show
+Collect them: `git fetch origin 'refs/heads/scorecards/*:refs/remotes/origin/scorecards/*'`, then
+`git show origin/scorecards/<name>:ex0.txt`. Participants need push access to `origin` (or their fork) for this.
+
 | | Before (Ex 0) | After (Ex 1) |
 |---|---|---|
 | Hidden cases | 2–3 of 4: the slow-moderation case fails (no timeout) | 4 of 4 |

@@ -21,7 +21,7 @@ Graders for exercises you haven't done yet fail. That's expected.
 
 | Exercise | Checks |
 |---|---|
-| ex0, ex1 | Hidden moderation cases + a scorecard (cases passed, lines changed, test files, your answers) saved in `.workshop/` |
+| ex0, ex1 | Hidden moderation cases + a scorecard (cases passed, lines changed, test files, your answers) saved in `.workshop/` and pushed to `scorecards/<your git user.name>` |
 | ex2 | AGENTS.md content, CSV shape and coverage, no production code in the spec, mutation testing of your CSV against a reference |
 | ex3 | Your core rows, hidden rows for the plainly stated rules, locked files |
 | ex4 | Task scenarios, hidden `review miss` cases, a concurrent-approval race test, locked files |

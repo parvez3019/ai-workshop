@@ -140,6 +140,31 @@ scorecard() {
   echo
   echo "Scorecard saved to $file"
   sed 's/|/: /' "$file" | sed 's/^/  /'
+  push_scorecard "$file"
+}
+
+push_scorecard() { # push_scorecard <file>: commit it as <ex>.txt on scorecards/<you> and push, without touching your branch
+  local file="$1" who branch parent blob tree commit idx
+  who="$(git config user.name || whoami)"
+  who="$(echo "$who" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-//;s/-$//')"
+  branch="scorecards/${who:-anonymous}"
+  git fetch -q origin "$branch:refs/remotes/origin/$branch" 2>/dev/null
+  parent="$(git rev-parse -q --verify "refs/remotes/origin/$branch")" ||
+    parent="$(git rev-parse -q --verify "refs/heads/$branch")"
+  idx="$(mktemp "${TMPDIR:-/tmp}/grade-index-XXXXXX")"
+  blob="$(git hash-object -w "$file")"
+  # A private index builds the commit; the working tree and the checked-out branch stay as they are.
+  if [[ -n "$parent" ]]; then GIT_INDEX_FILE="$idx" git read-tree "$parent"; else rm -f "$idx"; fi
+  GIT_INDEX_FILE="$idx" git update-index --add --cacheinfo "100644,$blob,$EX.txt"
+  tree="$(GIT_INDEX_FILE="$idx" git write-tree)"
+  rm -f "$idx"
+  commit="$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Scorecard $EX for $(git rev-parse --short HEAD)")"
+  git update-ref "refs/heads/$branch" "$commit"
+  if git push -q origin "refs/heads/$branch" 2>/dev/null; then
+    echo "Scorecard pushed to origin/$branch"
+  else
+    echo "Could not push the scorecard. Push it later: git push origin $branch"
+  fi
 }
 
 grade_moderation() {

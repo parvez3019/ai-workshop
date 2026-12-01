@@ -45,7 +45,7 @@ Restart your agent. Check: ask it "which skills do you have?" and find brainstor
 - Plugins installed and visible to the agent.
 - Branch `after` (from `main`, not from `before`) with one or more commits, including tests.
 - `make grade EX=ex1`: same output shape as Ex 0, ending in `RESULT ex1: PASS (4/4 checks)` if every hidden case passes.
-- `.workshop/scorecard-ex1.txt`: local only, same `field|value` format as Ex 0's scorecard.
+- `.workshop/scorecard-ex1.txt`: same `field|value` format as Ex 0's scorecard, also pushed as `ex1.txt` on `scorecards/<your git user.name>`.
 - `make compare` prints both scorecards side by side (it needs both files; otherwise it says
   `Run grade.sh ex0 (on before) and ex1 (on after) first.`). Numbers are illustrative:
   ```
