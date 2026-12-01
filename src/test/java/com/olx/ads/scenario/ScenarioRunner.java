@@ -295,10 +295,10 @@ class ScenarioRunner {
 
     // ---------- helpers ----------
 
-    /** Any failure status except 404 (that means the endpoint is missing); the message isn't checked. */
+    /** Any failure status except 404/501 (endpoint missing or not implemented); the message isn't checked. */
     private static void assertError(MvcResult result) throws Exception {
         int code = result.getResponse().getStatus();
-        if (code == 404) fail("expected an error, got HTTP 404: is the endpoint there?");
+        if (code == 404 || code == 501) fail("expected an error, got HTTP " + code + ": is the endpoint implemented?");
         if (code < 400) fail("expected an error, got HTTP " + code + " " + result.getResponse().getContentAsString());
     }
 
